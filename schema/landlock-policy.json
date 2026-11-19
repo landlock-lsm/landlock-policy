@@ -65,7 +65,11 @@
       ]
     },
     "variable": {
-      "type": "array",
+      "description": "Policy variables. Null is equivalent to omission.",
+      "type": [
+        "array",
+        "null"
+      ],
       "minItems": 1,
       "items": {
         "type": "object",
@@ -74,7 +78,11 @@
             "type": "string"
           },
           "literal": {
-            "type": "array",
+            "description": "Literal values for the variable. Null is equivalent to omission.",
+            "type": [
+              "array",
+              "null"
+            ],
             "minItems": 1,
             "items": {
               "type": "string"
@@ -88,8 +96,11 @@
       }
     },
     "ruleset": {
-      "description": "Advanced compatibility exclusions from ABI-derived handled and scoped masks. Most policies should omit this property and use the complete masks with targeted allowances. Repeated entries are source fragments whose exclusions are unioned before resolving one policy mask. Omitted fields, JSON-null fields, and empty inverse arrays contribute no exclusions; no-op fragments are valid for mechanical generation. The parser rejects the policy if all three final masks are empty after ABI clamping and resolution; the schema cannot express that implementation-dependent aggregate check.",
-      "type": "array",
+      "description": "Exclusions from ABI-derived handled rights and scopes. Exclusions are combined across entries. Null is equivalent to omission.",
+      "type": [
+        "array",
+        "null"
+      ],
       "minItems": 1,
       "items": {
         "type": "object",
@@ -129,8 +140,11 @@
       }
     },
     "pathBeneath": {
-      "description": "Filesystem rules. Allowed rights are limited to the final handled filesystem mask; fully masked rules are skipped.",
-      "type": "array",
+      "description": "Filesystem rules. Allowed rights are limited to the final handled filesystem mask; fully masked rules are skipped. JSON null is equivalent to omission.",
+      "type": [
+        "array",
+        "null"
+      ],
       "minItems": 1,
       "items": {
         "type": "object",
@@ -158,8 +172,11 @@
       }
     },
     "netPort": {
-      "description": "Network port rules. Allowed rights are limited to the final handled network mask; fully masked rules are skipped.",
-      "type": "array",
+      "description": "Network port rules. Allowed rights are limited to the final handled network mask; fully masked rules are skipped. JSON null is equivalent to omission.",
+      "type": [
+        "array",
+        "null"
+      ],
       "minItems": 1,
       "items": {
         "type": "object",
