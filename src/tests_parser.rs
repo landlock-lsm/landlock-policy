@@ -3,7 +3,7 @@
 use crate::parser::LATEST_ABI;
 use crate::policy::{ResolvedPolicy, RulesetMasks};
 use crate::tests_helpers::{
-    parse_json, parse_json_schema, parse_toml, resolved_policy_with_abi_defaults, validate_json,
+    parse_json, parse_toml, resolved_policy_with_abi_defaults, validate_json,
 };
 use crate::Policy;
 use landlock::{Access, AccessFs, AccessNet, Scope, ABI};
@@ -36,15 +36,6 @@ fn test_empty_policy_json_1() {
     let json = r#"{
     }"#;
     assert_eq!(parse_json(json), Err(Category::Data));
-}
-
-#[test]
-fn test_null_ruleset_parser_identity() {
-    let json = r#"{
-        "abi": 6,
-        "ruleset": null
-    }"#;
-    assert_eq!(parse_json_schema(json, false), Ok(Policy::new(ABI::V6)));
 }
 
 #[test]
@@ -1219,4 +1210,135 @@ fn test_null_inverse_member_is_rejected() {
 
     assert!(parse_json(json).is_err());
     assert!(validate_json(json).is_err());
+}
+
+#[test]
+fn test_optional_json_null_is_omission() {
+    for (with_null, omitted) in [
+        (
+            r#"{
+                "abi": 6,
+                "variable": null
+            }"#,
+            r#"{
+                "abi": 6
+            }"#,
+        ),
+        (
+            r#"{
+                "abi": 6,
+                "variable": [
+                    {
+                        "name": "x",
+                        "literal": null
+                    }
+                ]
+            }"#,
+            r#"{
+                "abi": 6,
+                "variable": [
+                    {
+                        "name": "x"
+                    }
+                ]
+            }"#,
+        ),
+        (
+            r#"{
+                "abi": 6,
+                "ruleset": null
+            }"#,
+            r#"{
+                "abi": 6
+            }"#,
+        ),
+        (
+            r#"{
+                "abi": 6,
+                "pathBeneath": null,
+                "netPort": null
+            }"#,
+            r#"{
+                "abi": 6
+            }"#,
+        ),
+    ] {
+        assert_eq!(parse_json(with_null).unwrap(), parse_json(omitted).unwrap());
+    }
+}
+
+#[test]
+fn test_empty_variable_literal_is_rejected() {
+    let json = r#"{
+        "abi": 6,
+        "variable": [ { "name": "x", "literal": [] } ]
+    }"#;
+    assert_eq!(parse_json(json), Err(Category::Data));
+}
+
+#[test]
+fn test_required_json_null_is_rejected() {
+    for json in [
+        r#"{
+            "abi": null
+        }"#,
+        r#"{
+            "abi": 6,
+            "variable": [ null ]
+        }"#,
+        r#"{
+            "abi": 6,
+            "variable": [ { "name": "x", "literal": [ null ] } ]
+        }"#,
+        r#"{
+            "abi": 6,
+            "ruleset": [ null ]
+        }"#,
+        r#"{
+            "abi": 6,
+            "pathBeneath": [ null ]
+        }"#,
+        r#"{
+            "abi": 6,
+            "pathBeneath": [
+                {
+                    "allowedAccess": null,
+                    "parent": [ "." ]
+                }
+            ]
+        }"#,
+        r#"{
+            "abi": 6,
+            "pathBeneath": [
+                {
+                    "allowedAccess": [ "execute" ],
+                    "parent": null
+                }
+            ]
+        }"#,
+        r#"{
+            "abi": 6,
+            "netPort": [ null ]
+        }"#,
+        r#"{
+            "abi": 6,
+            "netPort": [
+                {
+                    "allowedAccess": null,
+                    "port": [ 80 ]
+                }
+            ]
+        }"#,
+        r#"{
+            "abi": 6,
+            "netPort": [
+                {
+                    "allowedAccess": [ "bind_tcp" ],
+                    "port": null
+                }
+            ]
+        }"#,
+    ] {
+        assert_eq!(parse_json(json), Err(Category::Data));
+    }
 }
