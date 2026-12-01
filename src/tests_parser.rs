@@ -3,7 +3,7 @@
 use crate::parser::LATEST_ABI;
 use crate::policy::{ResolvedPolicy, RulesetMasks};
 use crate::tests_helpers::{
-    parse_json, parse_toml, resolved_policy_with_abi_defaults, validate_json,
+    parse_json, parse_json_schema, parse_toml, resolved_policy_with_abi_defaults, validate_json,
 };
 use crate::Policy;
 use landlock::{Access, AccessFs, AccessNet, Scope, ABI};
@@ -195,6 +195,19 @@ fn test_empty_net_port_number() {
         ]
     }"#;
     assert_eq!(parse_json(json), Err(Category::Data));
+}
+
+#[test]
+fn test_json_port_requires_integer_notation() {
+    for port in ["80.0", "80e0"] {
+        let json = format!(
+            r#"{{
+                "abi": 6,
+                "netPort": [ {{ "allowedAccess": [ "bind_tcp" ], "port": [ {port} ] }} ]
+            }}"#,
+        );
+        assert_eq!(parse_json_schema(&json, false), Err(Category::Data));
+    }
 }
 
 /* Test "empty ruleset" error. */

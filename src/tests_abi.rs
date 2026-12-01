@@ -287,6 +287,15 @@ fn test_non_integer() {
 }
 
 #[test]
+fn test_json_abi_requires_integer_notation() {
+    // Draft 7 checks the numeric value; the parser also checks its notation.
+    for abi in ["3.0", "3e0"] {
+        let json = format!(r#"{{ "abi": {abi} }}"#);
+        assert_eq!(parse_json_schema(&json, false), Err(Category::Data));
+    }
+}
+
+#[test]
 fn test_format_ok() {
     let json = r#"{
         "abi": 1,
