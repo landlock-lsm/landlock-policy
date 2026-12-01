@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "Landlock security policy schema. Schema validity is necessary but not sufficient: after ABI clamping and access-group resolution, the parser rejects a policy whose filesystem, network, and scope masks are all empty. That aggregate check cannot be expressed by this schema. When a requested ABI is newer than the parser recognizes, the clamped masks and emptiness result also depend on the parsing library's recognized format ceiling.",
+  "description": "A Landlock policy must retain at least one handled right or enabled scope after ABI clamping and exclusions.",
   "type": "object",
   "definitions": {
     "uint64": {
@@ -9,7 +9,7 @@
       "maximum": 18446744073709551615
     },
     "abi": {
-      "description": "A positive requested Landlock ABI version. Values newer than this implementation supports are accepted and clamped to its latest supported ABI.",
+      "description": "ABI versions newer than the policy format supports are clamped to its latest supported version.",
       "type": "integer",
       "minimum": 1,
       "maximum": 2147483647
@@ -57,7 +57,7 @@
   },
   "properties": {
     "abi": {
-      "description": "The mandatory Landlock ABI version used to resolve access groups and derive omitted ruleset categories.",
+      "description": "Required Landlock ABI version. Write it as an integer without a decimal point or exponent.",
       "allOf": [
         {
           "$ref": "#/definitions/abi"
@@ -106,7 +106,7 @@
         "type": "object",
         "properties": {
           "unhandledAccessFs": {
-            "description": "Compatibility exceptions removed from the complete effective-ABI handled_access_fs mask. Most policies should omit this field. Removing a right usually stops this Landlock layer from restricting it but does not override other restrictions. The refer right is special: removing it while another filesystem right remains handled makes Landlock deny cross-directory reparenting with EXDEV. Omission, JSON null, and an empty array remove nothing. Values use ordinary set union; duplicates and abi.all combinations are valid.",
+            "description": "Filesystem rights excluded from the effective ABI's handled set. Omission, null, and an empty array exclude nothing.",
             "type": [
               "array",
               "null"
@@ -116,7 +116,7 @@
             }
           },
           "unhandledAccessNet": {
-            "description": "Compatibility exceptions removed from the complete effective-ABI handled_access_net mask. Most policies should omit this field. Removing a right stops this Landlock layer from restricting it but does not override other restrictions. Omission, JSON null, and an empty array remove nothing. Values use ordinary set union; duplicates and abi.all combinations are valid.",
+            "description": "Network rights excluded from the effective ABI's handled set. Omission, null, and an empty array exclude nothing.",
             "type": [
               "array",
               "null"
@@ -126,7 +126,7 @@
             }
           },
           "unscoped": {
-            "description": "Compatibility exceptions removed from the complete effective-ABI scoped mask. Most policies should omit this field. Removing a scope stops this Landlock layer from isolating it but does not override other restrictions. Omission, JSON null, and an empty array remove nothing. Values use ordinary set union; duplicates and abi.all combinations are valid.",
+            "description": "Scopes excluded from the effective ABI's scope set. Omission, null, and an empty array exclude nothing.",
             "type": [
               "array",
               "null"
@@ -189,6 +189,7 @@
             }
           },
           "port": {
+            "description": "Network port numbers. Write each as an integer without a decimal point or exponent.",
             "type": "array",
             "minItems": 1,
             "items": {

@@ -135,6 +135,11 @@ It does not preserve old-format semantics across a policy-format migration; see
 [Policy format migration](#policy-format-migration). The ABI is not inferred
 from the library version or the running kernel.
 
+In JSON, write the ABI as an integer without a decimal point or exponent:
+`3`, not `3.0` or `3e0`. JSON Schema Draft 7 treats all three spellings as the
+same integer, but the policy parser accepts only the first. JSON port numbers
+require the same integer notation.
+
 If an in-range requested ABI is newer than the policy format supports, the
 parser uses the format's latest supported ABI to interpret the policy. This
 implementation recognizes through ABI v7. ABI v7 adds restrict-self flags
