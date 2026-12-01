@@ -129,7 +129,9 @@ fn test_empty_path_beneath() {
         "abi": 6,
         "pathBeneath": [ ]
     }"#;
-    assert_eq!(parse_json(json), Err(Category::Data));
+    let toml = "abi = 6\npath_beneath = []";
+    assert_eq!(parse_json(json).unwrap(), Policy::new(ABI::V6));
+    assert_eq!(parse_toml(toml).unwrap(), Policy::new(ABI::V6));
 }
 
 #[test]
@@ -166,7 +168,9 @@ fn test_empty_net_port() {
         "abi": 6,
         "netPort": [ ]
     }"#;
-    assert_eq!(parse_json(json), Err(Category::Data));
+    let toml = "abi = 6\nnet_port = []";
+    assert_eq!(parse_json(json).unwrap(), Policy::new(ABI::V6));
+    assert_eq!(parse_toml(toml).unwrap(), Policy::new(ABI::V6));
 }
 
 #[test]
@@ -195,6 +199,28 @@ fn test_empty_net_port_number() {
         ]
     }"#;
     assert_eq!(parse_json(json), Err(Category::Data));
+}
+
+#[test]
+fn test_empty_toml_allowed_access_is_rejected() {
+    let invalid_rules = [
+        r#"
+        [[path_beneath]]
+        allowed_access = []
+        parent = ["."]
+        "#,
+        r#"
+        [[net_port]]
+        allowed_access = []
+        port = [443]
+        "#,
+    ];
+
+    for rule in invalid_rules {
+        let toml = format!("abi = 6\n{rule}");
+        let error = parse_toml(&toml).unwrap_err().to_string();
+        assert!(error.contains("invalid length 0, expected at least one element"));
+    }
 }
 
 #[test]

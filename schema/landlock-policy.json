@@ -140,12 +140,11 @@
       }
     },
     "pathBeneath": {
-      "description": "Filesystem rules. Allowed rights are limited to the final handled filesystem mask; fully masked rules are skipped. JSON null is equivalent to omission.",
+      "description": "Filesystem rules. Allowed rights are limited to the final handled filesystem mask; fully masked rules are skipped. Omission, null, and an empty array add no rules.",
       "type": [
         "array",
         "null"
       ],
-      "minItems": 1,
       "items": {
         "type": "object",
         "properties": {
@@ -172,12 +171,11 @@
       }
     },
     "netPort": {
-      "description": "Network port rules. Allowed rights are limited to the final handled network mask; fully masked rules are skipped. JSON null is equivalent to omission.",
+      "description": "Network port rules. Allowed rights are limited to the final handled network mask; fully masked rules are skipped. Omission, null, and an empty array add no rules.",
       "type": [
         "array",
         "null"
       ],
-      "minItems": 1,
       "items": {
         "type": "object",
         "properties": {
