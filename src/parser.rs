@@ -4,6 +4,7 @@ use crate::{nonempty::NonEmptySet, variable::Name};
 use landlock::{Access, AccessFs, AccessNet, BitFlags, Scope, ABI};
 use serde::de::{Unexpected, Visitor};
 use serde::{de, Deserialize, Deserializer, Serialize, Serializer};
+use std::collections::BTreeSet;
 use std::str::FromStr;
 
 // Latest Landlock ABI recognized by this policy format.
@@ -732,8 +733,8 @@ pub(crate) struct JsonPolicy {
     pub(crate) abi: JsonAbi,
     pub(crate) variable: Option<NonEmptySet<JsonVariable>>,
     pub(crate) ruleset: Option<NonEmptySet<JsonRuleset>>,
-    pub(crate) pathBeneath: Option<NonEmptySet<JsonPathBeneath>>,
-    pub(crate) netPort: Option<NonEmptySet<JsonNetPort>>,
+    pub(crate) pathBeneath: Option<BTreeSet<JsonPathBeneath>>,
+    pub(crate) netPort: Option<BTreeSet<JsonNetPort>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -742,8 +743,8 @@ pub(crate) struct TomlPolicy {
     abi: JsonAbi,
     variable: Option<NonEmptySet<TomlVariable>>,
     ruleset: Option<NonEmptySet<TomlRuleset>>,
-    path_beneath: Option<NonEmptySet<TomlPathBeneath>>,
-    net_port: Option<NonEmptySet<TomlNetPort>>,
+    path_beneath: Option<BTreeSet<TomlPathBeneath>>,
+    net_port: Option<BTreeSet<TomlNetPort>>,
 }
 
 impl From<TomlPolicy> for JsonPolicy {

@@ -186,6 +186,12 @@ network handling, and process scoping, with every right supported by the
 effective policy ABI. A policy containing only an ABI is therefore valid and
 selects these complete masks without adding resource allowances.
 
+An empty path or port rule list adds no allowances, just like omission (or
+`null` in JSON). Each rule must name at least one allowed right and at least
+one target path or port. If filtering leaves a rule with no rights or no
+targets, omit that rule from the output list. If no rules remain, emit `[]`.
+If you expected a match, report an error instead.
+
 The optional inverse fields are advanced compatibility controls, not ordinary
 permissions:
 

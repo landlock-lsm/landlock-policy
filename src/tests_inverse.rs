@@ -317,6 +317,18 @@ fn test_rules_in_all_unhandled_category_are_skipped() {
 
     assert_eq!(parse_json(json).unwrap(), expected);
     assert_eq!(parse_toml(toml).unwrap(), expected);
+
+    // Masking a valid rule must not hide a missing target in the source.
+    for targets in [r#"[ "." ]"#, "[ 80 ]"] {
+        assert_eq!(
+            parse_json(&json.replace(targets, "[]")),
+            Err(Category::Data)
+        );
+        let error = parse_toml(&toml.replace(targets, "[]")).unwrap_err();
+        assert!(error
+            .to_string()
+            .contains("invalid length 0, expected at least one element"));
+    }
 }
 
 #[test]
