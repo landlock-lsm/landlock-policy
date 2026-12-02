@@ -204,6 +204,9 @@ jobs:
     - name: Check JSON compose
       run: ./schema/check.sh tests/composition/s.json
 
+    - name: Build npm package
+      run: make -C pkg/npm
+
   ubuntu_26_rust_msrv:
     runs-on: ubuntu-26.04
     needs: commit_list

@@ -1,0 +1,18 @@
+{
+  "name": "landlock-policy",
+  "version": "0.0.0",
+  "description": "The canonical JSON Schema for Landlock Policy documents",
+  "license": "(MIT OR Apache-2.0)",
+  "homepage": "https://landlock.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/landlock-lsm/landlock-policy.git",
+    "directory": "pkg/npm"
+  },
+  "files": [
+    "schema/landlock-policy.json",
+    "COPYRIGHT",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}
