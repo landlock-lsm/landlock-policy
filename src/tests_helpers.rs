@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-use crate::policy::{ParseJsonError, ParseTomlError};
+use crate::policy::ParseJsonError;
 use crate::{Policy, ResolvedPolicy};
 use landlock::{Access, AccessFs, AccessNet, Scope, ABI};
 use serde_json::error::Category;
 use serde_json::Value;
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
+
+#[cfg(feature = "toml")]
+use crate::policy::ParseTomlError;
 
 pub(crate) fn resolved_policy_with_abi_defaults(abi: ABI) -> ResolvedPolicy {
     ResolvedPolicy {
@@ -133,6 +136,7 @@ pub(crate) fn parse_json(json: &str) -> Result<Policy, Category> {
     parse_json_schema(json, true)
 }
 
+#[cfg(feature = "toml")]
 pub(crate) fn parse_toml(toml: &str) -> Result<Policy, ParseTomlError> {
     Policy::parse_toml(toml).map_err(|e| {
         eprintln!("TOML parsing error: {e}");

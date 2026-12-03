@@ -2,12 +2,15 @@
 
 use crate::{
     parser::{TemplateString, LATEST_ABI},
-    policy::{ParseJsonError, ParseTomlError, PolicyError, RulesetMasks},
-    tests_helpers::{parse_json, parse_json_schema, parse_toml},
+    policy::{ParseJsonError, PolicyError, RulesetMasks},
+    tests_helpers::{parse_json, parse_json_schema},
     Policy,
 };
 use landlock::{Access, AccessFs, AccessNet, BitFlags, Scope, ABI};
 use serde_json::error::Category;
+
+#[cfg(feature = "toml")]
+use crate::{policy::ParseTomlError, tests_helpers::parse_toml};
 
 #[test]
 fn test_allowance_groups_at_all_abis() {
@@ -29,6 +32,7 @@ fn test_allowance_groups_at_all_abis() {
                 ]
             }}"#
         );
+        #[cfg(feature = "toml")]
         let toml = format!(
             r#"
                 abi = {version}
@@ -51,6 +55,7 @@ fn test_allowance_groups_at_all_abis() {
         }
 
         assert_eq!(parse_json(&json).unwrap(), expected);
+        #[cfg(feature = "toml")]
         assert_eq!(parse_toml(&toml).unwrap(), expected);
     }
 }
@@ -86,6 +91,7 @@ fn test_inverse_identity_values() {
         assert_eq!(parse_json(json).unwrap(), Policy::new(ABI::V6));
     }
 
+    #[cfg(feature = "toml")]
     for toml in [
         r#"
             abi = 6
@@ -123,6 +129,7 @@ fn test_inverse_union_is_idempotent() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 4
         [[ruleset]]
@@ -146,6 +153,7 @@ fn test_inverse_union_is_idempotent() {
     };
 
     assert_eq!(parse_json(json).unwrap(), expected);
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), expected);
 }
 
@@ -190,6 +198,7 @@ fn test_obsolete_and_alternative_syntax_is_rejected() {
         assert_eq!(parse_json(json), Err(Category::Data));
     }
 
+    #[cfg(feature = "toml")]
     for toml in [
         r#"
             abi = 6
@@ -239,6 +248,7 @@ fn test_allowance_overlap_is_masked() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 6
         [[ruleset]]
@@ -268,6 +278,7 @@ fn test_allowance_overlap_is_masked() {
     };
 
     assert_eq!(parse_json(json).unwrap(), expected);
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), expected);
 }
 
@@ -294,6 +305,7 @@ fn test_rules_in_all_unhandled_category_are_skipped() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 6
         [[ruleset]]
@@ -316,6 +328,7 @@ fn test_rules_in_all_unhandled_category_are_skipped() {
     };
 
     assert_eq!(parse_json(json).unwrap(), expected);
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), expected);
 
     // Masking a valid rule must not hide a missing target in the source.
@@ -324,10 +337,13 @@ fn test_rules_in_all_unhandled_category_are_skipped() {
             parse_json(&json.replace(targets, "[]")),
             Err(Category::Data)
         );
-        let error = parse_toml(&toml.replace(targets, "[]")).unwrap_err();
-        assert!(error
-            .to_string()
-            .contains("invalid length 0, expected at least one element"));
+        #[cfg(feature = "toml")]
+        {
+            let error = parse_toml(&toml.replace(targets, "[]")).unwrap_err();
+            assert!(error
+                .to_string()
+                .contains("invalid length 0, expected at least one element"));
+        }
     }
 }
 
@@ -347,6 +363,7 @@ fn test_refer_exclusion_and_allowance_are_exact() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 6
         [[ruleset]]
@@ -365,6 +382,7 @@ fn test_refer_exclusion_and_allowance_are_exact() {
     };
 
     assert_eq!(parse_json(json).unwrap(), expected);
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), expected);
 }
 
@@ -441,6 +459,7 @@ fn test_all_categories_unhandled_is_rejected() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 6
         [[ruleset]]
@@ -450,6 +469,7 @@ fn test_all_categories_unhandled_is_rejected() {
     "#;
 
     assert_schema_valid_empty_ruleset_is_rejected(json);
+    #[cfg(feature = "toml")]
     assert!(matches!(
         Policy::parse_toml(toml).unwrap_err(),
         ParseTomlError::Policy(PolicyError::EmptyRuleset)
