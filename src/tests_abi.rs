@@ -3,11 +3,14 @@
 use crate::{
     parser::LATEST_ABI,
     policy::RulesetMasks,
-    tests_helpers::{parse_json, parse_json_schema, parse_toml},
+    tests_helpers::{parse_json, parse_json_schema},
     Policy,
 };
 use landlock::{Access, AccessFs, AccessNet, BitFlags, Scope, ABI};
 use serde_json::error::Category;
+
+#[cfg(feature = "toml")]
+use crate::tests_helpers::parse_toml;
 
 #[test]
 fn test_represented_masks_by_abi() {
@@ -69,6 +72,7 @@ fn test_latest_plus_one() {
             "abi": {requested}
         }}"#
     );
+    #[cfg(feature = "toml")]
     let toml = format!(
         r#"
         abi = {requested}
@@ -76,6 +80,7 @@ fn test_latest_plus_one() {
     );
 
     assert_eq!(parse_json(&json).unwrap(), Policy::new(LATEST_ABI));
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(&toml).unwrap(), Policy::new(LATEST_ABI));
 }
 
@@ -91,6 +96,7 @@ fn test_access_fs_with_value() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 2
         [[ruleset]]
@@ -108,6 +114,7 @@ fn test_access_fs_with_value() {
         ..Policy::new(ABI::V2)
     };
     assert_eq!(parse_json(json).unwrap(), policy);
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), policy);
 }
 
@@ -121,6 +128,7 @@ fn test_known_inverse_access_outside_abi_is_inert() {
             "unscoped": ["abstract_unix_socket", "signal"]
         }]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 1
         [[ruleset]]
@@ -130,6 +138,7 @@ fn test_known_inverse_access_outside_abi_is_inert() {
     "#;
 
     assert_eq!(parse_json(json).unwrap(), Policy::new(ABI::V1));
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), Policy::new(ABI::V1));
 }
 
@@ -146,6 +155,7 @@ fn test_known_allowance_access_outside_abi_is_inert() {
             "port": [80]
         }]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 1
         [[path_beneath]]
@@ -157,6 +167,7 @@ fn test_known_allowance_access_outside_abi_is_inert() {
     "#;
 
     assert_eq!(parse_json(json).unwrap(), Policy::new(ABI::V1));
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), Policy::new(ABI::V1));
 }
 
@@ -173,6 +184,7 @@ fn test_future_abi_concrete_access() {
         }}"#,
         i32::MAX
     );
+    #[cfg(feature = "toml")]
     let toml = format!(
         r#"
             abi = {}
@@ -192,6 +204,7 @@ fn test_future_abi_concrete_access() {
         ..Policy::new(LATEST_ABI)
     };
     assert_eq!(parse_json(&json).unwrap(), policy);
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(&toml).unwrap(), policy);
 }
 
@@ -209,6 +222,7 @@ fn test_group_only_no_op() {
             "port": [80]
         }]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 3
         [[ruleset]]
@@ -228,6 +242,7 @@ fn test_group_only_no_op() {
         ..Policy::new(ABI::V3)
     };
     assert_eq!(parse_json(json).unwrap(), policy);
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), policy);
 }
 
@@ -242,6 +257,7 @@ fn test_missing() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         [[ruleset]]
         unhandled_access_fs = [
@@ -250,6 +266,7 @@ fn test_missing() {
     "#;
 
     assert_eq!(parse_json(json), Err(Category::Data));
+    #[cfg(feature = "toml")]
     assert!(parse_toml(toml).is_err());
 }
 
@@ -258,11 +275,13 @@ fn test_abi_only() {
     let json = r#"{
         "abi": 1
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 1
     "#;
 
     assert_eq!(parse_json(json).unwrap(), Policy::new(ABI::V1));
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), Policy::new(ABI::V1));
 }
 
@@ -276,6 +295,7 @@ fn test_non_integer() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = "6"
         [[ruleset]]
@@ -283,6 +303,7 @@ fn test_non_integer() {
     "#;
 
     assert_eq!(parse_json(json), Err(Category::Data));
+    #[cfg(feature = "toml")]
     assert!(parse_toml(toml).is_err());
 }
 
@@ -305,6 +326,7 @@ fn test_format_ok() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 1
         [[ruleset]]
@@ -322,6 +344,7 @@ fn test_format_ok() {
         ..Policy::new(ABI::V1)
     };
     assert_eq!(parse_json(json).unwrap(), policy);
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), policy);
 }
 
@@ -336,6 +359,7 @@ fn test_dup_abi() {
             }
         ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 1
         abi = 1
@@ -349,6 +373,7 @@ fn test_dup_abi() {
     // parse_json_schema(json, false) because duplicate field rejection is a
     // parser-level concern, not schema-level (JSON schema assumes valid JSON).
     assert_eq!(parse_json_schema(json, false), Err(Category::Data));
+    #[cfg(feature = "toml")]
     assert!(parse_toml(toml).is_err());
 }
 
@@ -360,6 +385,7 @@ fn test_all_versions_abi_defaults() {
                 "abi": {version}
             }}"#
         );
+        #[cfg(feature = "toml")]
         let toml = format!(
             r#"
                 abi = {version}
@@ -370,6 +396,7 @@ fn test_all_versions_abi_defaults() {
         let policy = Policy::new(abi);
         println!("Testing ABI {version} and expecting {policy:?}");
         assert_eq!(parse_json(&json).unwrap(), policy);
+        #[cfg(feature = "toml")]
         assert_eq!(parse_toml(&toml).unwrap(), policy);
     }
 }
@@ -394,6 +421,7 @@ fn test_all_versions_abi_read_execute() {
             }}"#,
             version
         );
+        #[cfg(feature = "toml")]
         let toml = format!(
             r#"
             abi = {}
@@ -417,6 +445,7 @@ fn test_all_versions_abi_read_execute() {
         };
         println!("Testing ABI {version} read_execute and expecting {policy:?}");
         assert_eq!(parse_json(&json).unwrap(), policy);
+        #[cfg(feature = "toml")]
         assert_eq!(parse_toml(&toml).unwrap(), policy);
     }
 }
@@ -441,6 +470,7 @@ fn test_all_versions_abi_read_write() {
             }}"#,
             version
         );
+        #[cfg(feature = "toml")]
         let toml = format!(
             r#"
             abi = {}
@@ -464,6 +494,7 @@ fn test_all_versions_abi_read_write() {
         };
         println!("Testing ABI {version} read_write and expecting {policy:?}");
         assert_eq!(parse_json(&json).unwrap(), policy);
+        #[cfg(feature = "toml")]
         assert_eq!(parse_toml(&toml).unwrap(), policy);
     }
 }
@@ -473,11 +504,13 @@ fn test_zero() {
     let json = r#"{
         "abi": 0
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 0
     "#;
 
     assert_eq!(parse_json(json), Err(Category::Data));
+    #[cfg(feature = "toml")]
     assert!(parse_toml(toml).is_err());
 }
 
@@ -486,11 +519,13 @@ fn test_negative() {
     let json = r#"{
         "abi": -1
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = -1
     "#;
 
     assert_eq!(parse_json(json), Err(Category::Data));
+    #[cfg(feature = "toml")]
     assert!(parse_toml(toml).is_err());
 }
 
@@ -500,11 +535,13 @@ fn test_i32() {
     let json = r#"{
         "abi": 2147483647
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 2147483647
     "#;
 
     assert_eq!(parse_json(json).unwrap(), Policy::new(LATEST_ABI));
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), Policy::new(LATEST_ABI));
 }
 
@@ -532,6 +569,7 @@ fn test_future_abi_unknown_syntax() {
             "futureRule": []
         }"#,
     ];
+    #[cfg(feature = "toml")]
     let toml = [
         r#"
             abi = 2147483647
@@ -552,6 +590,7 @@ fn test_future_abi_unknown_syntax() {
     for json in json {
         assert_eq!(parse_json(json), Err(Category::Data));
     }
+    #[cfg(feature = "toml")]
     for toml in toml {
         assert!(parse_toml(toml).is_err());
     }
@@ -563,11 +602,13 @@ fn test_p31() {
     let json = r#"{
         "abi": 2147483648
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 2147483648
     "#;
 
     assert_eq!(parse_json(json), Err(Category::Data));
+    #[cfg(feature = "toml")]
     assert!(parse_toml(toml).is_err());
 }
 
@@ -577,11 +618,13 @@ fn test_p32() {
     let json = r#"{
         "abi": 4294967295
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 4294967295
     "#;
 
     assert_eq!(parse_json(json), Err(Category::Data));
+    #[cfg(feature = "toml")]
     assert!(parse_toml(toml).is_err());
 }
 
@@ -591,11 +634,13 @@ fn test_p64() {
     let json = r#"{
         "abi": 18446744073709551616
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 18446744073709551616
     "#;
 
     assert_eq!(parse_json(json), Err(Category::Data));
+    #[cfg(feature = "toml")]
     assert!(parse_toml(toml).is_err());
 }
 
@@ -605,10 +650,12 @@ fn test_p128() {
     let json = r#"{
         "abi": 340282366920938463463374607431768211456
     }"#;
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 340282366920938463463374607431768211456
     "#;
 
     assert_eq!(parse_json(json), Err(Category::Data));
+    #[cfg(feature = "toml")]
     assert!(parse_toml(toml).is_err());
 }

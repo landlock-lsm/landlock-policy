@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 use crate::nonempty::NonEmptySet;
-use crate::parser::{JsonPolicy, JsonRuleset, PolicyAccessItem, TemplateString, TomlPolicy};
+use crate::parser::{JsonPolicy, JsonRuleset, PolicyAccessItem, TemplateString};
 use crate::variable::{NameError, ResolveError, Variables, VecStringIterator};
 use landlock::{
     Access, AccessFs, AccessNet, BitFlags, NetPort, PathBeneath, PathFd, PathFdError, Ruleset,
@@ -13,6 +13,9 @@ use std::num::TryFromIntError;
 use std::ops::{BitAnd, BitOr, Sub};
 use std::path::{Path, PathBuf};
 use thiserror::Error;
+
+#[cfg(feature = "toml")]
+use crate::parser::TomlPolicy;
 
 #[derive(Debug, Error)]
 #[non_exhaustive]

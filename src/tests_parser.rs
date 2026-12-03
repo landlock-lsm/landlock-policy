@@ -3,12 +3,15 @@
 use crate::parser::LATEST_ABI;
 use crate::policy::{ResolvedPolicy, RulesetMasks};
 use crate::tests_helpers::{
-    parse_json, parse_json_schema, parse_toml, resolved_policy_with_abi_defaults, validate_json,
+    parse_json, parse_json_schema, resolved_policy_with_abi_defaults, validate_json,
 };
 use crate::Policy;
 use landlock::{Access, AccessFs, AccessNet, Scope, ABI};
 use serde_json::error::Category;
 use std::{collections::BTreeSet, path::PathBuf};
+
+#[cfg(feature = "toml")]
+use crate::tests_helpers::parse_toml;
 
 #[test]
 fn test_json_schema() {
@@ -38,6 +41,7 @@ fn test_empty_policy_json_1() {
     assert_eq!(parse_json(json), Err(Category::Data));
 }
 
+#[cfg(feature = "toml")]
 #[test]
 fn test_empty_policy_toml() {
     let toml = "";
@@ -129,8 +133,10 @@ fn test_empty_path_beneath() {
         "abi": 6,
         "pathBeneath": [ ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = "abi = 6\npath_beneath = []";
     assert_eq!(parse_json(json).unwrap(), Policy::new(ABI::V6));
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), Policy::new(ABI::V6));
 }
 
@@ -168,8 +174,10 @@ fn test_empty_net_port() {
         "abi": 6,
         "netPort": [ ]
     }"#;
+    #[cfg(feature = "toml")]
     let toml = "abi = 6\nnet_port = []";
     assert_eq!(parse_json(json).unwrap(), Policy::new(ABI::V6));
+    #[cfg(feature = "toml")]
     assert_eq!(parse_toml(toml).unwrap(), Policy::new(ABI::V6));
 }
 
@@ -201,6 +209,7 @@ fn test_empty_net_port_number() {
     assert_eq!(parse_json(json), Err(Category::Data));
 }
 
+#[cfg(feature = "toml")]
 #[test]
 fn test_empty_toml_allowed_access_is_rejected() {
     let invalid_rules = [
@@ -249,6 +258,7 @@ fn test_empty_ruleset_json() {
     assert_eq!(parse_json(json), Ok(Policy::new(ABI::V6)));
 }
 
+#[cfg(feature = "toml")]
 #[test]
 fn test_empty_ruleset_toml() {
     let toml = r#"
@@ -381,6 +391,7 @@ fn test_all_unhandled_access_fs_json() {
     );
 }
 
+#[cfg(feature = "toml")]
 #[test]
 fn test_all_unhandled_access_fs_toml() {
     let toml = format!(
@@ -1169,6 +1180,7 @@ fn test_examples() {
         parse_json(json).unwrap();
         validate_json(json).unwrap();
     }
+    #[cfg(feature = "toml")]
     for toml in [
         include_str!("../examples/micro-var.toml"),
         include_str!("../examples/micro-write-tmp.toml"),
@@ -1190,7 +1202,7 @@ fn schema_enum_names(definition: &str) -> BTreeSet<String> {
 
 #[test]
 fn test_all_schema_access_names() {
-    for (definition, json_field, toml_field) in [
+    for (definition, json_field, _toml_field) in [
         ("accessFs", "unhandledAccessFs", "unhandled_access_fs"),
         ("accessNet", "unhandledAccessNet", "unhandled_access_net"),
         ("scope", "unscoped", "unscoped"),
@@ -1207,15 +1219,17 @@ fn test_all_schema_access_names() {
                 }}"#,
                 LATEST_ABI as i32
             );
+            #[cfg(feature = "toml")]
             let toml = format!(
                 r#"
                     abi = {}
                     [[ruleset]]
-                    {toml_field} = [ "{name}" ]
+                    {_toml_field} = [ "{name}" ]
                 "#,
                 LATEST_ABI as i32
             );
             parse_json(&json).unwrap();
+            #[cfg(feature = "toml")]
             parse_toml(&toml).unwrap();
         }
     }

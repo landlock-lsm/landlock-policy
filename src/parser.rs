@@ -588,6 +588,7 @@ pub(crate) struct JsonRuleset {
     pub(crate) unscoped: Option<Vec<JsonScopeItem>>,
 }
 
+#[cfg(feature = "toml")]
 #[derive(Debug, Deserialize, Ord, Eq, PartialOrd, PartialEq)]
 #[serde(deny_unknown_fields)]
 struct TomlRuleset {
@@ -596,6 +597,7 @@ struct TomlRuleset {
     unscoped: Option<Vec<JsonScopeItem>>,
 }
 
+#[cfg(feature = "toml")]
 impl From<TomlRuleset> for JsonRuleset {
     fn from(toml: TomlRuleset) -> Self {
         Self {
@@ -616,6 +618,7 @@ pub(crate) struct JsonPathBeneath {
     pub(crate) parent: NonEmptySet<TemplateString>,
 }
 
+#[cfg(feature = "toml")]
 #[derive(Debug, Deserialize, Ord, Eq, PartialOrd, PartialEq)]
 #[serde(deny_unknown_fields)]
 struct TomlPathBeneath {
@@ -623,6 +626,7 @@ struct TomlPathBeneath {
     parent: NonEmptySet<TemplateString>,
 }
 
+#[cfg(feature = "toml")]
 impl From<TomlPathBeneath> for JsonPathBeneath {
     fn from(toml: TomlPathBeneath) -> Self {
         Self {
@@ -640,6 +644,7 @@ pub(crate) struct JsonNetPort {
     pub(crate) port: NonEmptySet<u64>,
 }
 
+#[cfg(feature = "toml")]
 #[derive(Debug, Deserialize, Ord, Eq, PartialOrd, PartialEq)]
 #[serde(deny_unknown_fields)]
 struct TomlNetPort {
@@ -647,6 +652,7 @@ struct TomlNetPort {
     port: NonEmptySet<u64>,
 }
 
+#[cfg(feature = "toml")]
 impl From<TomlNetPort> for JsonNetPort {
     fn from(toml: TomlNetPort) -> Self {
         Self {
@@ -724,6 +730,7 @@ pub(crate) struct JsonVariable {
     pub(crate) literal: Option<NonEmptySet<String>>,
 }
 
+#[cfg(feature = "toml")]
 type TomlVariable = JsonVariable;
 
 #[derive(Debug, Deserialize)]
@@ -737,6 +744,7 @@ pub(crate) struct JsonPolicy {
     pub(crate) netPort: Option<BTreeSet<JsonNetPort>>,
 }
 
+#[cfg(feature = "toml")]
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct TomlPolicy {
@@ -747,6 +755,7 @@ pub(crate) struct TomlPolicy {
     net_port: Option<BTreeSet<TomlNetPort>>,
 }
 
+#[cfg(feature = "toml")]
 impl From<TomlPolicy> for JsonPolicy {
     fn from(toml: TomlPolicy) -> Self {
         Self {

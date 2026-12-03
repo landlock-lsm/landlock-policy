@@ -3,13 +3,16 @@
 use crate::{
     parser::{TemplateString, TemplateToken},
     policy::ResolvedPolicy,
-    tests_helpers::{parse_json, parse_json_schema, parse_toml, resolved_policy_with_abi_defaults},
+    tests_helpers::{parse_json, parse_json_schema, resolved_policy_with_abi_defaults},
     variable::{Name, ResolveError, Variables},
     Policy,
 };
 use landlock::{AccessFs, ABI};
 use serde_json::error::Category;
 use std::{path::PathBuf, str::FromStr};
+
+#[cfg(feature = "toml")]
+use crate::tests_helpers::parse_toml;
 
 #[test]
 fn test_empty_variable() {
@@ -84,6 +87,7 @@ fn test_one_variable_json() {
     );
 }
 
+#[cfg(feature = "toml")]
 #[test]
 fn test_one_variable_toml() {
     let toml = r#"
@@ -332,6 +336,7 @@ fn test_one_variable_json_toml_template() {
         ]
     }"#;
 
+    #[cfg(feature = "toml")]
     let toml = r#"
         abi = 6
         [[variable]]
@@ -345,6 +350,7 @@ fn test_one_variable_json_toml_template() {
         allowed_access = [ "execute" ]
         parent = [ "${foo}" ]
     "#;
+    #[cfg(feature = "toml")]
     let toml_reverse = r#"
         abi = 6
         [[path_beneath]]
@@ -385,12 +391,18 @@ fn test_one_variable_json_toml_template() {
     assert_eq!(out_json_reverse, policy);
     assert_eq!(out_json_reverse.resolve().unwrap(), resolved);
 
+    #[cfg(feature = "toml")]
     let out_toml = parse_toml(toml).unwrap();
+    #[cfg(feature = "toml")]
     assert_eq!(out_toml, policy);
+    #[cfg(feature = "toml")]
     assert_eq!(out_toml.resolve().unwrap(), resolved);
 
+    #[cfg(feature = "toml")]
     let out_toml_reverse = parse_toml(toml_reverse).unwrap();
+    #[cfg(feature = "toml")]
     assert_eq!(out_toml_reverse, policy);
+    #[cfg(feature = "toml")]
     assert_eq!(out_toml_reverse.resolve().unwrap(), resolved);
 }
 
