@@ -232,18 +232,12 @@ jobs:
         restore-keys: |
           cargo-registry-
 
-    # Build cache keys are prefixed per job (never a shared "rust-") so a job
-    # cannot restore another job's target/ built with different flags, and are
-    # suffixed with the Cargo.lock hash so they refresh when dependencies
-    # change.  The MSRV key also hashes Cargo.toml, where rust-version is
-    # pinned.
+    # Leave toolchain files to rustup. Keep build caches separate per job.
+    # The MSRV key also hashes Cargo.toml, where rust-version is pinned.
     - name: Cache MSRV build
       uses: actions/cache@v6
       with:
-        path: |
-          target
-          ~/.cargo/bin
-          ~/.rustup
+        path: target
         key: rust-msrv-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
         restore-keys: |
           rust-msrv-
@@ -304,10 +298,7 @@ jobs:
     - name: Cache stable build
       uses: actions/cache@v6
       with:
-        path: |
-          target
-          ~/.cargo/bin
-          ~/.rustup
+        path: target
         key: rust-stable-${{ hashFiles('Cargo.lock') }}
         restore-keys: |
           rust-stable-
